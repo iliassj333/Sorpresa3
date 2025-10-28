@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halloween Countdown 🎃</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #ff7518 20%, #5a1a00 90%);
+      color: #fff3e6;
+      text-align: center;
+      overflow: hidden;
+      font-family: 'Creepster', cursive;
+      text-shadow: 0 0 10px #000;
+    }
+
+    /* --- Niebla animada --- */
+    .fog {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      background: url('https://i.ibb.co/JyYpZtj/fog-texture.png') repeat;
+      background-size: cover;
+      opacity: 0.25;
+      animation: moveFog 60s linear infinite;
+      z-index: 1;
+    }
+    @keyframes moveFog {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-25%, -25%, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* --- Capas para niebla más realista --- */
+    .fog-layer2 {
+      opacity: 0.15;
+      animation: moveFog2 90s linear infinite reverse;
+    }
+    @keyframes moveFog2 {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(25%, 25%, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* --- Telarañas decorativas --- */
+    .spiderweb {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      opacity: 0.25;
+      z-index: 2;
+    }
+    .web-top-left { top: 0; left: 0; }
+    .web-top-right { top: 0; right: 0; transform: scaleX(-1); }
+    .web-bottom-left { bottom: 0; left: 0; transform: scaleY(-1); }
+    .web-bottom-right { bottom: 0; right: 0; transform: scale(-1); }
+
+    /* --- Fantasma flotante --- */
+    .ghost {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 50% 50% 40% 40%;
+      opacity: 0.8;
+      animation: float 6s ease-in-out infinite;
+      top: 40%;
+      left: -150px;
+      box-shadow: 0 0 20px 5px rgba(255,255,255,0.4);
+      z-index: 3;
+    }
+    @keyframes float {
+      0% { transform: translateX(0) translateY(0); opacity: 0.8; }
+      50% { transform: translateX(110vw) translateY(-30px); opacity: 1; }
+      100% { transform: translateX(0) translateY(0); opacity: 0.8; }
+    }
+
+    /* --- Parpadeo del título --- */
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.3; }
+    }
+    h1 {
+      font-size: 3rem;
+      animation: flicker 3s infinite;
+      position: relative;
+      z-index: 3;
+    }
+
+    /* --- Ojos brillantes --- */
+    .eyes {
+      position: absolute;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 40px;
+      z-index: 3;
+    }
+    .eye {
+      width: 30px;
+      height: 20px;
+      background: red;
+      border-radius: 50%;
+      box-shadow: 0 0 20px red;
+      animation: blink 5s infinite;
+    }
+    @keyframes blink {
+      0%, 90%, 100% { height: 20px; }
+      95% { height: 2px; }
+    }
+
+    /* --- Texto principal --- */
+    p, #countdown, #message {
+      position: relative;
+      z-index: 3;
+    }
+  </style>
+</head>
+<body>
+  <!-- Capas de niebla -->
+  <div class="fog"></div>
+  <div class="fog fog-layer2"></div>
+
+  <!-- Telarañas -->
+  <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Spiderweb.svg" class="spiderweb web-top-left">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Spiderweb.svg" class="spiderweb web-top-right">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Spiderweb.svg" class="spiderweb web-bottom-left">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Spiderweb.svg" class="spiderweb web-bottom-right">
+
+  <!-- Contenido -->
+  <h1>🎃 ¡Halloween se acerca, Sara! 🎃</h1>
+  <p class="text-xl mb-6">Prepárate para tu sorpresa espeluznante en...</p>
+
+  <div id="countdown" class="text-4xl font-mono mb-6"></div>
+
+  <div id="message" class="hidden text-3xl text-red-600 font-bold">
+    👻 ¡Boo, Sara! Tu sorpresa ha llegado... 💀
+  </div>
+
+  <div class="ghost hidden" id="ghost"></div>
+
+  <div class="eyes">
+    <div class="eye"></div>
+    <div class="eye"></div>
+  </div>
+
+  <audio id="creepySound" src="https://cdn.pixabay.com/download/audio/2021/09/14/audio_7e1f0b56a3.mp3?filename=horror-ambience-110492.mp3" preload="auto"></audio>
+
+  <script>
+    const countdownElement = document.getElementById("countdown");
+    const messageElement = document.getElementById("message");
+    const ghost = document.getElementById("ghost");
+    const creepySound = document.getElementById("creepySound");
+    const targetDate = new Date("Nov 1, 2025 00:00:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        countdownElement.style.display = "none";
+        messageElement.classList.remove("hidden");
+        ghost.classList.remove("hidden");
+        creepySound.play();
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      countdownElement.textContent = 
+        `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
